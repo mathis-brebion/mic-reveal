@@ -1,35 +1,62 @@
-# MIC
+# MIC Reveal
 
-> Steganography tool
+Tooling to reveal printer Machine Identification Code (MIC) yellow dots in scanned images.
 
-## What is MIC
+This project was initially created for a Root-Me steganography challenge and is now structured as a reusable mini CLI tool.
 
-The Machine Identification Code (MIC) refers to a unique identifier assigned to a specific device or machine. This code is used for tracking and identifying individual machines within a network or system. It is often used for inventory management, asset tracking, and other administrative purposes to ensure accurate and efficient monitoring of machines in an organization. The MIC is typically a combination of alphanumeric characters that distinguishes each machine from others and facilitates effective management and maintenance.
+## What Is MIC?
 
-For more informations, refer to [Wikipedia](https://en.wikipedia.org/wiki/Machine_Identification_Code)
+The Machine Identification Code (MIC) is a pattern of tiny yellow dots that some color laser printers add to printed pages. These dots can encode metadata such as printer serial information and print timestamp.
 
-### Usage - Example
+Reference: [Wikipedia - Machine Identification Code](https://en.wikipedia.org/wiki/Machine_Identification_Code)
 
-For example, we have this image
+## Features
 
-![input_image](./input.png)
+- `colored` mode: draws bounding boxes around detected yellow dots.
+- `highlight` mode: keeps only detected yellow areas and darkens everything else.
+- Configurable HSV thresholds for tuning detection.
+- Backward-compatible wrappers for legacy scripts.
 
-In this image we must find the MIC code in order to be able to identify the machine and when this document was printed.
+## Project Structure
 
-You have at your disposal two python scripts allowing to bring out this hidden code in the document.
+- `mic_reveal.py`: shared logic + unified CLI.
+- `get_mic_colored.py`: compatibility wrapper (`colored` mode).
+- `get_mic_highlight.py`: compatibility wrapper (`highlight` mode).
 
-The script ***get_mic_colored.py*** makes the MIC appear yellow while the other script makes the dots stand out by darkening the image.
+## Installation
 
 ```bash
-$ python <script.py> <input_image> <output_image>
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
 ```
 
-<u>**First script output :**</u>
+## Usage
 
-We can see a MIC at the top left
+### Unified CLI (recommended)
 
-![First_output](./images/output_colored.png)
+```bash
+mic-reveal colored input.png output_colored.png
+mic-reveal highlight input.png output_highlight.png
+```
 
-In this picture we can see the MIC by zooming in on the upper right part of the image
+### Optional threshold tuning
 
-![Second_output](./images/output_highlight.png)
+```bash
+mic-reveal colored input.png output.png --lower-hsv 20,100,100 --upper-hsv 40,255,255
+```
+
+### Legacy scripts (still supported)
+
+```bash
+python get_mic_colored.py input.png output_colored.png
+python get_mic_highlight.py input.png output_highlight.png
+```
+
+## Example Input with the colored feature
+
+![Input image](./assets/input.png)
+
+## Output
+
+![Colored output](./assets/output_colored.png)
